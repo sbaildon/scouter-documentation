@@ -20,6 +20,7 @@ defmodule DocumentationWeb.ConnCase do
   using do
     quote do
       use DocumentationWeb, :verified_routes
+
       import DocumentationWeb.ConnCase
       import Phoenix.ConnTest
       import Plug.Conn
