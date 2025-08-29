@@ -17,7 +17,19 @@ defmodule DocumentationWeb.Router do
   scope "/", DocumentationWeb do
     pipe_through :browser
 
-    get "/", PageController, :home
+    get "/", DocsController, :index
+
+    get "/installation", DocsController, :installation
+
+    scope "/self-hosting" do
+      get "/", DocsController, :self_hosting
+
+      scope "/systemd" do
+        get "/", SystemdController, :index
+        get "/backups", SystemdController, :backups
+        get "/geolocation", SystemdController, :geolocation
+      end
+    end
   end
 
   # Other scopes may use custom stacks.

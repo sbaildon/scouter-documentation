@@ -1,0 +1,153 @@
+<Layouts.docs>
+  <:navigation>
+    <Layouts.navigation path={@conn.request_path} menu={:root} />
+    <Layouts.navigation path={@conn.request_path} menu={:self_host}>
+      <Layouts.navigation path={@conn.request_path} menu={:systemd} />
+    </Layouts.navigation>
+  </:navigation>
+  <main>
+    <article class="ml-[2ch] mt-[1lh] w-2xl">
+      <h1>Systemd</h1>
+
+      <h2>Scouter Analytics Service</h2>
+
+      <.file name="Depdendencies">
+        <pre><code>pacman -S \
+  elixir \
+  erlang-asn1 \
+  erlang-public_key \
+  erlang-ssl \
+  erlang-parsetools \
+  erlang-syntax_tools \
+  erlang-xmerl \
+  erlang-sasl</code></pre>
+      </.file>
+
+      <p>There are many protective directives set here to harden the service as best we can.</p>
+
+      <.file name="/etc/systemd/system/analytics.service">
+        <pre><code>[Unit]
+Wants=network-online.target
+After=network-online.target
+Description=Analytics
+PartOf=analytics.target
+After=local-fs.target
+
+[Service]
+Restart=on-failure
+DynamicUser=yes
+NoNewPrivileges=true
+PrivateDevices=true
+PrivateTmp=disconnected
+Type=notify
+ProtectHome=true
+ProtectHostname=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+ProtectProc=invisible
+ProtectSystem=strict
+RemoveIPC=true
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+DevicePolicy=closed
+LockPersonality=true
+MemoryAccounting=true
+MemoryDenyWriteExecute=true
+ProcSubset=pid
+ProtectClock=true
+StateDirectory=scouter
+Environment=HOME=%T
+Environment=EVENT_DATABASE_PATH=%S/scouter/events.duckdb
+Environment=DATABASE_PATH=%S/scouter/scouter.db
+ExecStart=/opt/scouter/bin/scouter start
+
+[Install]
+WantedBy=multi-user.target default.target</code></pre>
+      </.file>
+
+      <h2>Sockets</h2>
+
+      <p>
+        Alongside hardening directives, Scouter Analytics uses socket activation to avoid binding to priviliged ports and further reduce vulnerabilities.
+      </p>
+
+      <p>
+        An added benefit of socket activation is that zero downtime
+        upgrades come for free. New and active connections are held by the socket systemd creates and are consumed by Scouter Analytics after startup.
+      </p>
+
+      <p>
+        There are two sockets: one for the dashboard; and one for the telemetry endpoint, where user visits are recorded.
+      </p>
+
+      <.file name="/etc/systemd/system/analytics-dashboard.socket">
+        <pre><code>[Unit]
+Description=Scouter Dashboard Socket
+PartOf=analytics.target
+
+[Socket]
+ListenStream=%t/scouter/dashboard.socket
+Service=analytics.service</code></pre>
+      </.file>
+
+      <.file name="/etc/systemd/system/analytics-telemetry.socket">
+        <pre><code>[Unit]
+Description=Scouter Analytics Telemetry Socket
+PartOf=analytics.target
+
+[Socket]
+ListenStream=%t/scouter/telemetry.socket
+Service=analytics.service</code></pre>
+      </.file>
+
+      <h2>Configuration</h2>
+
+      <p>
+        You'll need to set the <code>*_HOST</code> values
+        to the domain you're using for Scouter Analytics. It's possible for both to share the same value.
+      </p>
+
+      <p>Generate secret keys with <code>openssl rand -base64 64 | tr -d '\n'</code></p>
+
+      <p>Generate signing salts with <code>openssl rand -base64 32 | tr -d '\n'</code></p>
+
+      <.file name="/etc/systemd/system/analytics.service.d/web.conf">
+        <pre><code>[Service]
+Environment=DASHBOARD_HOST=
+Environment=DASHBOARD_SOCKET=analytics-dashboard.socket
+Environment=DASHBOARD_SECRET_KEY_BASE=
+Environment=DASHBOARD_SIGNING_SALT=
+Environment=TELEMETRY_HOST=
+Environment=TELEMETRY_SOCKET=analytics-telemetry.socket
+Environment=TELEMETRY_SECRET_KEY_BASE=
+Environment=TELEMETRY_SIGNING_SALT=</code></pre>
+      </.file>
+
+      <.file name="/etc/systemd/system/analytics.service.d/other.conf">
+        <pre><code>[Service]
+Environment=AWS_ACCESS_KEY_ID=
+Environment=AWS_SECRET_KEY=
+Environment=S3_ENDPOINT=
+Environment=RUN_MIGRATIONS=yes</code></pre>
+      </.file>
+
+      <p>
+        Finally, a <code>target</code>
+        unit groups all the previous units under a single name for ease of operation.
+      </p>
+
+      <.file name="/etc/systemd/system/analytics.target">
+        <pre>
+[Unit]
+Description=Scouter Analytics
+Requires=network.target analytics-dashboard.socket analytics-telemetry.socket
+After=network.target
+
+[Install]
+WantedBy=multi-user.target</pre>
+      </.file>
+    </article>
+  </main>
+</Layouts.docs>

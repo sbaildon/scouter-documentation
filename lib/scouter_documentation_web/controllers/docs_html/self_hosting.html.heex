@@ -1,0 +1,11 @@
+<Layouts.docs>
+  <:navigation>
+    <Layouts.navigation path={@conn.request_path} menu={:root} />
+    <Layouts.navigation path={@conn.request_path} menu={:self_host} />
+  </:navigation>
+  <main>
+    <ol>
+      <li :for={i <- 1..100}>{i}</li>
+    </ol>
+  </main>
+</Layouts.docs>

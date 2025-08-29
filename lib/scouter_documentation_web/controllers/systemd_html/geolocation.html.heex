@@ -1,0 +1,33 @@
+<Layouts.docs>
+  <:navigation>
+    <Layouts.navigation path={@conn.request_path} menu={:root} />
+    <Layouts.navigation path={@conn.request_path} menu={:self_host}>
+      <Layouts.navigation path={@conn.request_path} menu={:systemd} />
+    </Layouts.navigation>
+  </:navigation>
+  <main>
+    <article class="ml-[2ch] mt-[1lh] w-2xl">
+      <h1>Geolocation with Systemd</h1>
+
+      <p>Scouter Analytics uses MaxMind geolocation databases to record data from user visits.</p>
+
+      <p>
+        Either download a copy of the IP database directly from MaxMind and tell Scouter Analytics where to find it
+      </p>
+      <.file name="/etc/systemd/system/analytics.service.d/geolocation.conf">
+        <pre><code>[Service]
+Environment=MMDB_PATH=/var/lib/scouter/ipdb.mmdb.gz</code></pre>
+      </.file>
+
+      <p>
+        Or provide Scouter Analytics with a MaxMind API key and have the application download the database on startup. MaxMind have a strict API limit.
+      </p>
+      <.file name="/etc/systemd/system/analytics.service.d/geolocation.conf">
+        <pre><code>[Service]
+# Download the GeoIP database on application startup
+# https://support.maxmind.com/hc/en-us/articles/4407111582235-Generate-a-License-Key
+Environment=MAXMIND_API_KEY=</code></pre>
+      </.file>
+    </article>
+  </main>
+</Layouts.docs>

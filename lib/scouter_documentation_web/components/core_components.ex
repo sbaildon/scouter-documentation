@@ -463,4 +463,21 @@ defmodule DocumentationWeb.CoreComponents do
   def translate_errors(errors, field) when is_list(errors) do
     for {^field, {msg, opts}} <- errors, do: translate_error({msg, opts})
   end
+
+  attr :name, :string, required: true
+  attr :open, :boolean, default: false
+  slot :inner_block, required: true
+
+  def file(assigns) do
+    ~H"""
+    <details open={@open}>
+      <summary>
+        <span>
+          {@name}
+        </span>
+      </summary>
+      {render_slot(@inner_block)}
+    </details>
+    """
+  end
 end

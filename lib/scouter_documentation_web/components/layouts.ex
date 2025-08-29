@@ -151,4 +151,115 @@ defmodule DocumentationWeb.Layouts do
     </div>
     """
   end
+
+  slot :navigation, required: true
+  slot :inner_block, required: true
+
+  def docs(assigns) do
+    ~H"""
+    <div class="contents">
+      <.top />
+
+      <nav class="pt-[1lh] flex flex-col">
+        <div class="grow flex flex-row">
+          {render_slot(@navigation)}
+        </div>
+        <div class="size-max striped p-[0.5ch] mx-[1ch] mb-[1lh]">
+          <div class="bg-amber-400 text-center px-[1ch]">
+            <span class="uppercase tracking-wider">under<br />development</span>
+          </div>
+        </div>
+      </nav>
+
+      {render_slot(@inner_block)}
+    </div>
+    """
+  end
+
+  defp top(assigns) do
+    ~H"""
+    <header class="bg-white flex flex-row gap-x-4 py-[0.5lh] items-center pl-[2ch]">
+      <div class="flex flex-row gap-x-[1ch]">
+        <h1>
+          <a href="https://scouter.example">Scouter Analytics</a>
+        </h1>
+        <span>/</span>
+        <a href="/">Documentation</a>
+      </div>
+    </header>
+    """
+  end
+
+  attr :menu, :atom, required: true
+  attr :path, :string, required: true
+  attr :sub, :boolean, default: false
+  slot :inner_block, required: false
+
+  def navigation(%{menu: :root} = assigns) do
+    ~H"""
+    <nav>
+      <ol>
+        <.navigation_item path={assigns[:path]} href={~p"/installation"}>
+          <span>{gettext("Installation")}</span>
+        </.navigation_item>
+        <.navigation_item path={assigns[:path]} href={~p"/self-hosting/systemd"}>
+          <span>{gettext("Self Host")}</span>
+        </.navigation_item>
+      </ol>
+    </nav>
+    """
+  end
+
+  def navigation(%{menu: :self_host} = assigns) do
+    ~H"""
+    <nav>
+      <ol>
+        <.navigation_item path={assigns[:path]} href={~p"/self-hosting/systemd"}>
+          <span>{gettext("Systemd")}</span>
+          <:navigation>{render_slot(@inner_block)}</:navigation>
+        </.navigation_item>
+      </ol>
+    </nav>
+    """
+  end
+
+  def navigation(%{menu: :systemd} = assigns) do
+    assigns = assign(assigns, :sub, true)
+
+    ~H"""
+    <nav>
+      <ol class={@sub && "border-l-[0.5ch] border-neutral-100"}>
+        <.navigation_item path={assigns[:path]} href={~p"/self-hosting/systemd/backups"}>
+          <span>Backups</span>
+        </.navigation_item>
+        <.navigation_item path={assigns[:path]} href={~p"/self-hosting/systemd/geolocation"}>
+          <span>Geolocation</span>
+        </.navigation_item>
+      </ol>
+    </nav>
+    """
+  end
+
+  attr :path, :string, required: true
+  attr :href, :string, required: true
+  slot :navigation, required: false
+  slot :inner_block, required: true
+
+  defp navigation_item(assigns) do
+    ~H"""
+    <li class="px-[2ch]" data-active-nav={active_nav?(@path, @href)}>
+      <a href={@href}>
+        {render_slot(@inner_block)}
+      </a>
+      {render_slot(@navigation)}
+    </li>
+    """
+  end
+
+  defp active_nav?(path, href) do
+    href_info = String.split(href, "/", trim: true)
+    path_info = String.split(path, "/", trim: true)
+
+    List.starts_with?(path_info, href_info)
+  end
 end
