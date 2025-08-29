@@ -65,9 +65,7 @@ main {
 }
 
 [data-active-nav] {
-	& > a > *:first-of-type {
-		font-weight: 700;
-	}
+	font-weight: 700;
 }
 
 .warning {
