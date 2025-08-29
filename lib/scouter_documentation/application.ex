@@ -10,8 +10,6 @@ defmodule Documentation.Application do
   @impl true
   def start(_type, _args) do
     children = [
-      Documentation.Repo,
-      {Ecto.Migrator, repos: Application.fetch_env!(:scouter_documentation, :ecto_repos), skip: skip_migrations?()},
       {DNSCluster, query: Application.get_env(:scouter_documentation, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Documentation.PubSub},
       DocumentationWeb
@@ -36,10 +34,5 @@ defmodule Documentation.Application do
   def config_change(changed, new, removed) do
     DocumentationWeb.changed(changed, new, removed)
     :ok
-  end
-
-  defp skip_migrations? do
-    # By default, sqlite migrations are run when using a release
-    System.get_env("RELEASE_NAME") == nil
   end
 end
