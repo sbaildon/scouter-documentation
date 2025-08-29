@@ -45,7 +45,7 @@ config :scouter_documentation, Documentation.Repo,
   pool_size: String.to_integer(System.get_env("POOL_SIZE") || "5")
 
 config :scouter_documentation, DocumentationWeb.Endpoint,
-  url: [host: env!.("DOCUMENTATION_HOST"), port: 443, scheme: "https"],
+  url: [host: env!.("DOCUMENTATION_HOST"), port: 443, scheme: "https", path: env.("DOCUMENTATION_PATH", "/")],
   secret_key_base: env!.("DOCUMENTATION_SECRET_KEY_BASE"),
   live_view: [signing_salt: env!.("DOCUMENTATION_SIGNING_SALT")]
 
