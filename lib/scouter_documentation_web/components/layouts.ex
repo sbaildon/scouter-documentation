@@ -44,7 +44,7 @@ defmodule DocumentationWeb.Layouts do
         <div class="grow flex flex-row">
           {render_slot(@navigation)}
         </div>
-        <div class="size-max striped p-[0.5ch] mx-[1ch] mb-[1lh]">
+        <div class="size-max warning p-[0.5ch] mx-[1ch] mb-[1lh]">
           <div class="bg-amber-400 text-center px-[1ch]">
             <span class="uppercase tracking-wider inline-block max-w-min">
               {gettext("Under Development")}
