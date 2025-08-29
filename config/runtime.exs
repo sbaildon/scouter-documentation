@@ -46,10 +46,6 @@ config :scouter_documentation, Documentation.Repo,
 
 config :scouter_documentation, DocumentationWeb.Endpoint,
   url: [host: env!.("DOCUMENTATION_HOST"), port: 443, scheme: "https"],
-  http: [
-    ip: {0, 0, 0, 0, 0, 0, 0, 0},
-    port: port
-  ],
   secret_key_base: env!.("DOCUMENTATION_SECRET_KEY_BASE"),
   live_view: [signing_salt: env!.("DOCUMENTATION_SIGNING_SALT")]
 

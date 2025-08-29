@@ -5,18 +5,16 @@ defmodule Documentation.Application do
 
   use Application
 
+  require Logger
+
   @impl true
   def start(_type, _args) do
     children = [
-      DocumentationWeb.Telemetry,
       Documentation.Repo,
       {Ecto.Migrator, repos: Application.fetch_env!(:scouter_documentation, :ecto_repos), skip: skip_migrations?()},
       {DNSCluster, query: Application.get_env(:scouter_documentation, :dns_cluster_query) || :ignore},
       {Phoenix.PubSub, name: Documentation.PubSub},
-      # Start a worker by calling: Documentation.Worker.start_link(arg)
-      # {Documentation.Worker, arg},
-      # Start to serve requests, typically the last entry
-      DocumentationWeb.Endpoint
+      DocumentationWeb
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html
@@ -25,11 +23,18 @@ defmodule Documentation.Application do
     Supervisor.start_link(children, opts)
   end
 
+  @impl Application
+  def start_phase(:post_start, :normal, _args) do
+    :systemd.unset_env(:listen_fds)
+    :systemd.notify(:ready)
+    Logger.info("systemd notify ready")
+  end
+
   # Tell Phoenix to update the endpoint configuration
   # whenever the application is updated.
-  @impl true
-  def config_change(changed, _new, removed) do
-    DocumentationWeb.Endpoint.config_change(changed, removed)
+  @impl Application
+  def config_change(changed, new, removed) do
+    DocumentationWeb.changed(changed, new, removed)
     :ok
   end
 

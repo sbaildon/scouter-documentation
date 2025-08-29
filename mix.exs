@@ -21,7 +21,8 @@ defmodule Documentation.MixProject do
   def application do
     [
       mod: {Documentation.Application, []},
-      extra_applications: [:logger, :runtime_tools]
+      extra_applications: [:logger, :runtime_tools],
+      start_phases: [post_start: []]
     ]
   end
 
@@ -61,7 +62,8 @@ defmodule Documentation.MixProject do
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
       {:bandit, "~> 1.5"},
-      {:styler, "~> 1.0", only: [:dev, :test], runtime: false}
+      {:styler, "~> 1.0", only: [:dev, :test], runtime: false},
+      {:systemd, "~> 0.6"}
     ]
   end
 

@@ -16,6 +16,37 @@ defmodule DocumentationWeb do
   below. Instead, define additional modules and import
   those modules here.
   """
+  use Supervisor
+
+  def start_link(opts) do
+    Supervisor.start_link(__MODULE__, opts, name: __MODULE__)
+  end
+
+  @impl true
+  def init(_opts) do
+    children = [
+      DocumentationWeb.Telemetry,
+      {DocumentationWeb.Endpoint, endpoint_config()}
+    ]
+
+    opts = [strategy: :one_for_one]
+    Supervisor.init(children, opts)
+  end
+
+  defp endpoint_config do
+    [http: http()]
+  end
+
+  defp http do
+    case :systemd.listen_fds() do
+      [] -> Socket.af_inet6("DOCUMENTATION_PORT", "4000")
+      fds -> Socket.socket_activation(fds, Socket.name!("DOCUMENTATION_SOCKET"))
+    end
+  end
+
+  def changed(changed, _new, removed) do
+    DocumentationWeb.Endpoint.config_change(changed, removed)
+  end
 
   def static_paths, do: ~w(assets fonts images favicon.ico robots.txt)
 
