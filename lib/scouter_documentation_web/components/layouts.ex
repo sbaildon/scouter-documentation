@@ -107,10 +107,10 @@ defmodule DocumentationWeb.Layouts do
     <header class="bg-white flex flex-row gap-x-4 py-[0.5lh] items-center pl-[2ch]">
       <div class="flex flex-row gap-x-[1ch]">
         <h1>
-          <a href="https://scouter.example">Scouter Analytics</a>
+          <a href="/">Scouter Analytics</a>
         </h1>
         <span>/</span>
-        <a href="/">Documentation</a>
+        <a href={~p"/"}>Documentation</a>
       </div>
     </header>
     """
