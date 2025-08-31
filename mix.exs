@@ -11,7 +11,15 @@ defmodule Documentation.MixProject do
       aliases: aliases(),
       deps: deps(),
       compilers: [:phoenix_live_view] ++ Mix.compilers(),
-      listeners: [Phoenix.CodeReloader]
+      listeners: [Phoenix.CodeReloader],
+      elixirc_options: [
+        warnings_as_errors: Mix.env() == :prod
+      ],
+      releases: [
+        documentation: [
+          include_executables_for: [:unix]
+        ]
+      ]
     ]
   end
 
