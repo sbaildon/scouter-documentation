@@ -1,13 +1,12 @@
 <Layouts.docs>
   <:navigation>
     <Layouts.navigation path={@conn.request_path} menu={:root} />
-    <Layouts.navigation path={@conn.request_path} menu={:self_host}>
-      <Layouts.navigation path={@conn.request_path} menu={:systemd} />
-    </Layouts.navigation>
+    <Layouts.navigation path={@conn.request_path} menu={:systemd} />
   </:navigation>
+
   <main>
-    <article class="ml-[2ch] mt-[1lh] w-2xl">
-      <h1>Geolocation with Systemd</h1>
+    <Layouts.article>
+      <h1>Geolocation</h1>
 
       <p>Scouter Analytics uses MaxMind geolocation databases to record data from user visits.</p>
 
@@ -28,6 +27,6 @@ Environment=MMDB_PATH=/var/lib/scouter/ipdb.mmdb.gz</code></pre>
 # https://support.maxmind.com/hc/en-us/articles/4407111582235-Generate-a-License-Key
 Environment=MAXMIND_API_KEY=</code></pre>
       </.file>
-    </article>
+    </Layouts.article>
   </main>
 </Layouts.docs>

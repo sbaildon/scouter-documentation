@@ -37,15 +37,33 @@ defmodule DocumentationWeb.Layouts do
 
   def docs(assigns) do
     ~H"""
-    <div class="contents">
-      <.top />
+    <div class="flex flex-row flex-wrap gap-x-[1ch] [--header:2lh]">
+      <header class="px-[2ch] h-(--header) flex flex-row items-center sticky top-0 w-screen ">
+        <nav>
+          <ol class="flex flex-row gap-x-[1ch]">
+            <li>
+              <h1>
+                <a href="/">Scouter Analytics</a>
+              </h1>
+            </li>
 
-      <nav class="pt-[1lh] flex flex-col">
-        <div class="grow flex flex-row">
+            <li aria-hidden="true">
+              <span>/</span>
+            </li>
+
+            <li>
+              <span><.link patch={~p"/"}>Documentation</.link></span>
+            </li>
+          </ol>
+        </nav>
+      </header>
+
+      <nav class="px-[2ch] sticky top-(--header) flex flex-col justify-between h-[calc(100vh-var(--header))]">
+        <div class="leading-[1.25lh] flex flex-row gap-x-[2ch]">
           {render_slot(@navigation)}
         </div>
-        <div class="size-max warning p-[0.5ch] mx-[1ch] mb-[1lh]">
-          <div class="bg-amber-400 text-center px-[1ch]">
+        <div class="size-max warning p-[0.5ch] mb-[1lh]">
+          <div class="bg-amber-400 text-center px-[0.5ch]">
             <span class="uppercase tracking-wider inline-block max-w-min">
               {gettext("Under Development")}
             </span>
@@ -55,7 +73,16 @@ defmodule DocumentationWeb.Layouts do
 
       {render_slot(@inner_block)}
     </div>
-    <.flash_group flash={@flash} />
+    """
+  end
+
+  slot :inner_block, required: true
+
+  def article(assigns) do
+    ~H"""
+    <article>
+      {render_slot(@inner_block)}
+    </article>
     """
   end
 
@@ -102,35 +129,42 @@ defmodule DocumentationWeb.Layouts do
     """
   end
 
-  defp top(assigns) do
+  attr :href, :string, required: true
+  attr :request_path, :string, required: true
+  attr :label, :string, required: true
+  attr :precise, :boolean, default: false, doc: "only set active-nav if the request_path and href is an exact match"
+
+  slot :inner_block, required: false
+
+  defp ni(assigns) do
     ~H"""
-    <header class="bg-white flex flex-row gap-x-4 py-[0.5lh] items-center pl-[2ch]">
-      <div class="flex flex-row gap-x-[1ch]">
-        <h1>
-          <a href="/">Scouter Analytics</a>
-        </h1>
-        <span>/</span>
-        <a href={~p"/"}>Documentation</a>
-      </div>
-    </header>
+    <li>
+      <.link patch={@href}>
+        <span data-active-nav={active_nav?(@request_path, @href, precise: @precise)}>
+          {@label}
+        </span>
+      </.link>
+      {render_slot(@inner_block)}
+    </li>
     """
   end
 
   attr :menu, :atom, required: true
   attr :path, :string, required: true
-  attr :sub, :boolean, default: false
   slot :inner_block, required: false
 
   def navigation(%{menu: :root} = assigns) do
     ~H"""
     <nav>
       <ol>
-        <.navigation_item path={assigns[:path]} href={~p"/installation"}>
-          <span>{gettext("Installation")}</span>
-        </.navigation_item>
-        <.navigation_item path={assigns[:path]} href={~p"/self-hosting/systemd"}>
-          <span>{gettext("Self Host")}</span>
-        </.navigation_item>
+        <.ni href={~p"/installation"} label={gettext("Integration")} request_path={@path} />
+        <.ni href={~p"/self-hosting/systemd"} label={gettext("Self Host")} request_path={@path}>
+          <.navigation
+            :if={Regex.match?(~r/\/self-hosting\/.+/, @path)}
+            menu={:self_host}
+            path={@path}
+          />
+        </.ni>
       </ol>
     </nav>
     """
@@ -139,54 +173,75 @@ defmodule DocumentationWeb.Layouts do
   def navigation(%{menu: :self_host} = assigns) do
     ~H"""
     <nav>
-      <ol>
-        <.navigation_item path={assigns[:path]} href={~p"/self-hosting/systemd"}>
-          <span>{gettext("Systemd")}</span>
-          <:navigation>{render_slot(@inner_block)}</:navigation>
-        </.navigation_item>
+      <ol class="border-l-[0.5ch] border-neutral-300 [&>li:has([data-active-nav])]:bg-neutral-200/40 [&>li]:px-[1ch]">
+        <.ni
+          :if={active_nav?(@path, ~p"/self-hosting/systemd")}
+          href={~p"/self-hosting/systemd"}
+          label="Systemd"
+          request_path={@path}
+        />
       </ol>
     </nav>
     """
   end
 
   def navigation(%{menu: :systemd} = assigns) do
-    assigns = assign(assigns, :sub, true)
-
     ~H"""
     <nav>
-      <ol class={@sub && "border-l-[0.5ch] border-neutral-100"}>
-        <.navigation_item path={assigns[:path]} href={~p"/self-hosting/systemd/backups"}>
-          <span>Backups</span>
-        </.navigation_item>
-        <.navigation_item path={assigns[:path]} href={~p"/self-hosting/systemd/geolocation"}>
-          <span>Geolocation</span>
-        </.navigation_item>
+      <ol>
+        <.ni
+          href={~p"/self-hosting/systemd"}
+          request_path={@path}
+          precise={true}
+          label={gettext("Install")}
+        />
+        <.ni
+          href={~p"/self-hosting/systemd/backups"}
+          request_path={@path}
+          label={gettext("Backups")}
+        >
+          <nav :if={active_nav?(@path, ~p"/self-hosting/systemd/backups")}>
+            <ol class="border-l-[0.5ch] border-neutral-300 [&>li:has([data-active-nav])]:bg-neutral-200/40 [&>li]:px-[1ch]">
+              <.ni
+                href={~p"/self-hosting/systemd/backups/operations"}
+                request_path={@path}
+                label={gettext("Operations")}
+              />
+              <.ni
+                href={~p"/self-hosting/systemd/backups/analytics"}
+                request_path={@path}
+                label={gettext("Analytics")}
+              />
+            </ol>
+          </nav>
+        </.ni>
+        <.ni
+          href={~p"/self-hosting/systemd/geolocation"}
+          request_path={@path}
+          label={gettext("Geolocation")}
+        />
       </ol>
     </nav>
     """
   end
 
-  attr :path, :string, required: true
-  attr :href, :string, required: true
-  slot :navigation, required: false
-  slot :inner_block, required: true
+  # strip endpoint.url[:path] because ideally destination_path is provided
+  # as a sigil_p for compile time route verification,
+  # but sigil_p will prepend endpoint.url[:path]  if it's set, so we
+  # have to take it away before comparing with Plug.Conn.request_path
+  defp active_nav?(request_path, destination_path, opts \\ []) do
+    destination_info =
+      destination_path
+      |> String.trim_leading(DocumentationWeb.Endpoint.config(:url)[:path])
+      |> String.split("/", trim: true)
 
-  defp navigation_item(assigns) do
-    ~H"""
-    <li class="px-[2ch]" data-active-nav={active_nav?(@path, @href)}>
-      <a href={@href}>
-        {render_slot(@inner_block)}
-      </a>
-      {render_slot(@navigation)}
-    </li>
-    """
-  end
+    request_path_info = String.split(request_path, "/", trim: true)
 
-  defp active_nav?(path, href) do
-    href_info = String.split(href, "/", trim: true)
-    path_info = String.split(path, "/", trim: true)
-
-    List.starts_with?(path_info, href_info)
+    if opts[:precise] do
+      request_path_info == destination_info
+    else
+      List.starts_with?(request_path_info, destination_info)
+    end
   end
 
   attr :headers, :list, required: true

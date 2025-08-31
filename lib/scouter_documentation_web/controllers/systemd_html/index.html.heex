@@ -1,16 +1,16 @@
 <Layouts.docs>
   <:navigation>
     <Layouts.navigation path={@conn.request_path} menu={:root} />
-    <Layouts.navigation path={@conn.request_path} menu={:self_host}>
-      <Layouts.navigation path={@conn.request_path} menu={:systemd} />
-    </Layouts.navigation>
+    <Layouts.navigation path={@conn.request_path} menu={:systemd} />
   </:navigation>
+
   <main>
-    <article class="ml-[2ch] mt-[1lh] w-2xl">
-      <h1>Systemd</h1>
+    <Layouts.article>
+      <h1>Install</h1>
 
-      <h2>Scouter Analytics Service</h2>
+      <p>You'll need Elixir on your system to build and run Scouter Analytics</p>
 
+      <p>If you're on Arch, or a derivitive like Omarchy, you can use pacman:</p>
       <.file name="Depdendencies">
         <pre><code>pacman -S \
   elixir \
@@ -148,6 +148,6 @@ After=network.target
 [Install]
 WantedBy=multi-user.target</pre>
       </.file>
-    </article>
+    </Layouts.article>
   </main>
 </Layouts.docs>

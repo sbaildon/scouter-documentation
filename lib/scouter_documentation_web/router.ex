@@ -26,7 +26,13 @@ defmodule DocumentationWeb.Router do
 
       scope "/systemd" do
         get "/", SystemdController, :index
-        get "/backups", SystemdController, :backups
+
+        scope "/backups" do
+          get "/", SystemdController, :backups
+          get "/analytics", SystemdController, :backups_analytics
+          get "/operations", SystemdController, :backups_operations
+        end
+
         get "/geolocation", SystemdController, :geolocation
       end
     end

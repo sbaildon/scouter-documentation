@@ -1,0 +1,40 @@
+<Layouts.docs>
+  <:navigation>
+    <Layouts.navigation path={@conn.request_path} menu={:root} />
+    <Layouts.navigation path={@conn.request_path} menu={:systemd} />
+  </:navigation>
+
+  <main>
+    <Layouts.article>
+      <h1>Event Database Backups</h1>
+
+      <p>
+        You can configure redundant backups for the event database by providing multiple
+        <code>BACKUP_&lt;NAME&gt;</code>
+        groups.
+      </p>
+      <p>
+        Scouter Analytics uses DuckDB
+        <a href="https://duckdb.org/docs/stable/guides/network_cloud_storage/s3_export.html">
+          parquet export,
+        </a>
+        and thus uses the same keys as required by <a href="https://duckdb.org/docs/stable/configuration/secrets_manager.html">
+          DuckDB secrets</a>, prefixed with <code>BACKUP_&lt;NAME&gt;</code>.
+        <code>BACKUP_&lt;NAME&gt;_SCHEDULE</code>
+        is any valid cron expression.
+      </p>
+
+      <.file name="/etc/systemd/system/analytics.service.d/backups.conf">
+        <pre><code>[Service]
+Environment=BACKUP_&lt;NAME&gt;_TYPE=
+Environment=BACKUP_&lt;NAME&gt;_ENDPOINT=
+Environment=BACKUP_&lt;NAME&gt;_KEY_ID=
+Environment=BACKUP_&lt;NAME&gt;_SECRET=
+Environment=BACKUP_&lt;NAME&gt;_REGION=
+Environment=BACKUP_&lt;NAME&gt;_BUCKET=
+Environment=BACKUP_&lt;NAME&gt;_PREFIX=
+Environment=BACKUP_&lt;NAME&gt;_SCHEDULE=</code></pre>
+      </.file>
+    </Layouts.article>
+  </main>
+</Layouts.docs>

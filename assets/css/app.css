@@ -15,53 +15,10 @@
 @custom-variant phx-submit-loading (.phx-submit-loading&, .phx-submit-loading &);
 @custom-variant phx-change-loading (.phx-change-loading&, .phx-change-loading &);
 
-/* Use the data attribute for dark mode  */
-@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
-
 /* Make LiveView wrapper divs transparent for layout */
-[data-phx-session], [data-phx-teleported-src] { display: contents }
-
-body {
-	/* https://www.bram.us/2020/01/10/smooth-scrolling-sticky-scrollspy-navigation/ 
-	Since we’re using CSS Grid to lay out the children of <body>,
-	adding align-self: start; to <nav|header> is an important one here. If we
-	would omit it, the <nav|header> element would be as high as the enclosing
-	main element. If that were the case, then nav would never be
-	able to stick. */
-
-	display: grid;
-	grid-template:
-		"header header"
-		"nav main"
-		/ max-content 1fr;
-
-	--header: 1lh;
-
-	& > .contents > header {
-		grid-area: header;
-		position: sticky;
-		align-self: start;
-		top: 0lh;
-		height: var(--header);
-	}
-
-	& > .contents > nav {
-		height: calc(100vh - var(--header));
-		grid-area: nav;
-		position: sticky;
-		align-self: start;
-		top: var(--header);
-	}
-
-	& > .contents > main {
-		grid-area: main;
-	}
-}
-
-main {
-	a {
-		color: var(--color-amber-600);
-	}
+[data-phx-session],
+[data-phx-teleported-src] {
+	display: contents;
 }
 
 [data-active-nav] {
@@ -90,7 +47,7 @@ details {
 		display: inline;
 		position: relative;
 		border: var(--border);
-		background: var(--color-zinc-200);
+		background: var(--color-slate-200);
 		list-style: none;
 		cursor: default;
 
@@ -110,7 +67,7 @@ details {
 		margin-inline-start: 1ch;
 		font-family: monospace;
 		font-weight: medium;
-		color: var(--color-zinc-600);
+		color: var(--color-slate-600);
 		text-decoration: none;
 	}
 
@@ -121,11 +78,11 @@ details {
 	}
 
 	& > pre:nth-child(2) {
-		background-color: var(--color-zinc-100);
+		background-color: var(--color-slate-100);
 		outline-width: 1ch;
 		outline-style: solid;
-		outline-color: var(--color-zinc-100);
-		box-shadow: 4px 5px 0px 0px var(--color-zinc-200);
+		outline-color: var(--color-slate-100);
+		box-shadow: 4px 5px 0px 0px var(--color-slate-200);
 		overflow-x: scroll;
 		padding-block: 0.25lh;
 		padding-inline: 1ch;
@@ -134,20 +91,35 @@ details {
 	}
 }
 
-/* inside p because it's only for inline code blocks. not the most obvious selector but it's good enough for now */
-p {
-	code {
-		background-color: var(--color-neutral-200);
-	}
-}
-
 article {
+	width: var(--container-2xl);
+
+	h1 {
+		font-weight: var(--font-weight-bold);
+		margin-block-end: 1lh;
+		text-transform: uppercase;
+	}
+
 	h2 {
-		margin-block-start: 2lh;
+		font-weight: var(--font-weight-semibold);
+		margin-block-end: 1lh;
+		text-transform: uppercase;
+	}
+
+	h3 {
+		font-weight: var(--font-weight-medium);
+		margin-block-end: 1lh;
+		text-transform: uppercase;
 	}
 
 	p {
 		margin-block-end: 1lh;
+		code {
+			background-color: var(--color-slate-200);
+		}
+	}
+
+	a {
+		color: var(--color-amber-600);
 	}
 }
-

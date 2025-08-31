@@ -9,6 +9,14 @@ defmodule DocumentationWeb.SystemdController do
     render(conn, :backups)
   end
 
+  def backups_operations(conn, _params) do
+    render(conn, :backups_operations)
+  end
+
+  def backups_analytics(conn, _params) do
+    render(conn, :backups_analytics)
+  end
+
   def geolocation(conn, _params) do
     render(conn, :geolocation)
   end

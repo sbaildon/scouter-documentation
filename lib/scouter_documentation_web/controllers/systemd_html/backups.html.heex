@@ -1,130 +1,16 @@
 <Layouts.docs>
   <:navigation>
     <Layouts.navigation path={@conn.request_path} menu={:root} />
-    <Layouts.navigation path={@conn.request_path} menu={:self_host}>
-      <Layouts.navigation path={@conn.request_path} menu={:systemd} />
-    </Layouts.navigation>
+    <Layouts.navigation path={@conn.request_path} menu={:systemd} />
   </:navigation>
 
   <main>
-    <article class="ml-[2ch] mt-[1lh] w-2xl">
-      <h1>Backups with Systemd</h1>
+    <Layouts.article>
+      <h1>Backups</h1>
 
       <p>
-        Scouter Analytics uses two databses: SQLite for the data domain, and DuckDB for analytics.
+        Scouter Analytics uses two databses: SQLite for the operational domain, and DuckDB for analytics.
       </p>
-
-      <h2>Data Domain Backups</h2>
-
-      <p>
-        You're free to use any of the multitude of SQLite backup options; we've chosen litestream because its continuous streaming replications gives us point-of-failure recovery.
-      </p>
-
-      <p>
-        First, you must <a href="https://litestream.io/install/">install</a> litestream.
-      </p>
-
-      <p>
-        This install of litestream is configured write backups to object storage. You'll need to generate a key for your S3 compatible API of choice and set the correct bucket, path, and endpoint.
-      </p>
-
-      <.file name="/etc/scouter/litestream.yml">
-        <pre><code>access-key-id: 
-secret-access-key: 
-dbs:
-  - path: $&lbrace;STATE_DIRECTORY&rbrace;/scouter.db
-replicas:
-  - type: s3
-    path: 
-    bucket: 
-    endpoint: 
-    sync-interval: 10s
-    logging:
-      level: info</code></pre>
-      </.file>
-
-      <.file name="/etc/systemd/system/analytics-backup.service">
-        <pre><code>[Unit]
-Description=Scouter Analytics Backups
-PartOf=analytics.target
-
-[Service]
-Restart=on-failure
-DynamicUser=yes
-ProtectSystem=full
-NoNewPriviliges=true
-PrivateDevices=true
-StateDirectory=scouter
-ExecStart=/usr/local/bin/litestream replicate -config /etc/scouter/litestream.yml
-
-[Install]
-WantedBy=multi-user.target</code></pre>
-      </.file>
-
-      <p>
-        There's a restore unit to automatically restore the database from the latest backup. This is useful to 1) ensure the service can start without manual intervention, 2) you can make the StateDirectory ephemeral and have it wiped every time the service restarts.
-      </p>
-      <.file name="/etc/systemd/system/analytics-restore.service">
-        <pre><code>[Unit]
-Description=Scouter Anaytics Restore
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-Type=oneshot
-StateDirectory=scouter
-Delegate=yes
-DynamicUser=yes
-ProtectSystem=full
-NoNewPrivileges=true
-PrivateDevices=true
-NotifyAccess=all
-ExecStart=/usr/local/bin/litestream \
-  restore \
-  -config=/etc/scouter/litestream.yml \
-  -if-db-not-exists \
-  -if-replica-exists $&lbrace;STATE_DIRECTORY&rbrace;/scouter.db</code></pre>
-      </.file>
-
-      <p>
-        Configure Scouter Analytics to only start after the database has been restored, and the backup service is running
-      </p>
-
-      <.file name="/etc/systemd/system/analytics.service.d/backup-and-restore.conf">
-        <pre><code>[Unit]
-Requires=analytics-restore.service analytics-backup.service
-After=analytics-restore.service</code></pre>
-      </.file>
-
-      <h2>Event Database Backups</h2>
-
-      <p>
-        You can configure redundant backups for the event database by providing multiple
-        <code>BACKUP_&lt;NAME&gt;</code>
-        groups.
-      </p>
-      <p>
-        Scouter Analytics uses DuckDB
-        <a href="https://duckdb.org/docs/stable/guides/network_cloud_storage/s3_export.html">
-          parquet export,
-        </a>
-        and thus uses the same keys as required by <a href="https://duckdb.org/docs/stable/configuration/secrets_manager.html">
-          DuckDB secrets</a>, prefixed with <code>BACKUP_&lt;NAME&gt;</code>.
-        <code>BACKUP_&lt;NAME&gt;_SCHEDULE</code>
-        is any valid cron expression.
-      </p>
-
-      <.file name="/etc/systemd/system/analytics.service.d/backups.conf">
-        <pre><code>[Service]
-Environment=BACKUP_&lt;NAME&gt;_TYPE=
-Environment=BACKUP_&lt;NAME&gt;_ENDPOINT=
-Environment=BACKUP_&lt;NAME&gt;_KEY_ID=
-Environment=BACKUP_&lt;NAME&gt;_SECRET=
-Environment=BACKUP_&lt;NAME&gt;_REGION=
-Environment=BACKUP_&lt;NAME&gt;_BUCKET=
-Environment=BACKUP_&lt;NAME&gt;_PREFIX=
-Environment=BACKUP_&lt;NAME&gt;_SCHEDULE=</code></pre>
-      </.file>
-    </article>
+    </Layouts.article>
   </main>
 </Layouts.docs>
