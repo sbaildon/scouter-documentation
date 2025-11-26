@@ -11,20 +11,20 @@
       <p>
         You can configure redundant backups for the event database by providing multiple
         <code>BACKUP_&lt;NAME&gt;</code>
-        groups.
+        environment variable groups.
       </p>
       <p>
-        Scouter Analytics uses DuckDB
+        Scouter Analytics uses DuckDB's
         <a href="https://duckdb.org/docs/stable/guides/network_cloud_storage/s3_export.html">
-          parquet export,
+          s3 export
         </a>
-        and thus uses the same keys as required by <a href="https://duckdb.org/docs/stable/configuration/secrets_manager.html">
-          DuckDB secrets</a>, prefixed with <code>BACKUP_&lt;NAME&gt;</code>.
+        in parquet format, and thus uses the same keys as required by <a href="https://duckdb.org/docs/stable/configuration/secrets_manager.html">
+          DuckDB secrets</a>, prefixed with <code>BACKUP_&lt;NAME&gt;</code>, where <code>&lt;NAME&gt;</code> is an arbitrarily defined label.
         <code>BACKUP_&lt;NAME&gt;_SCHEDULE</code>
         is any valid cron expression.
       </p>
 
-      <.file name="/etc/systemd/system/analytics.service.d/backups.conf">
+      <.file name="/etc/systemd/system/scouter-analytics.service.d/events-backups.conf">
         <pre><code>[Service]
 Environment=BACKUP_&lt;NAME&gt;_TYPE=
 Environment=BACKUP_&lt;NAME&gt;_ENDPOINT=

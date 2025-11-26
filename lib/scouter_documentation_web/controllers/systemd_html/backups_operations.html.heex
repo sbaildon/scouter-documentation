@@ -25,11 +25,11 @@
         You'll need to generate a key for your S3 compatible API of choice and set the correct bucket, path, and endpoint.
       </p>
 
-      <.file name="/etc/scouter/litestream.yml">
+      <.file name="/etc/scouter/analytics/litestream.yml">
         <pre><code>access-key-id: 
 secret-access-key: 
 dbs:
-  - path: $&lbrace;STATE_DIRECTORY&rbrace;/scouter.db
+  - path: $&lbrace;STATE_DIRECTORY&rbrace;/domain.db
 replicas:
   - type: s3
     path: 
@@ -40,10 +40,10 @@ replicas:
       level: info</code></pre>
       </.file>
 
-      <.file name="/etc/systemd/system/analytics-backup.service">
+      <.file name="/etc/systemd/system/scouter-analytics-backup.service">
         <pre><code>[Unit]
 Description=Scouter Analytics Backups
-PartOf=analytics.target
+PartOf=scouter-analytics.target
 
 [Service]
 Restart=on-failure
@@ -51,8 +51,8 @@ DynamicUser=yes
 ProtectSystem=full
 NoNewPriviliges=true
 PrivateDevices=true
-StateDirectory=scouter
-ExecStart=/usr/local/bin/litestream replicate -config /etc/scouter/litestream.yml
+StateDirectory=scouter/analytics
+ExecStart=/usr/local/bin/litestream replicate -config /etc/scouter/analytics/litestream.yml
 
 [Install]
 WantedBy=multi-user.target</code></pre>
@@ -61,7 +61,7 @@ WantedBy=multi-user.target</code></pre>
       <p>
         There's a restore unit to automatically restore the database from the latest backup. This is useful to 1) ensure the service can start without manual intervention, 2) you can make the StateDirectory ephemeral and have it wiped every time the service restarts.
       </p>
-      <.file name="/etc/systemd/system/analytics-restore.service">
+      <.file name="/etc/systemd/system/scouter-analytics-restore.service">
         <pre><code>[Unit]
 Description=Scouter Anaytics Restore
 Wants=network-online.target
@@ -69,7 +69,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-StateDirectory=scouter
+StateDirectory=scouter/analytics
 Delegate=yes
 DynamicUser=yes
 ProtectSystem=full
@@ -78,19 +78,20 @@ PrivateDevices=true
 NotifyAccess=all
 ExecStart=/usr/local/bin/litestream \
   restore \
-  -config=/etc/scouter/litestream.yml \
+  -config=/etc/scouter/analytics/litestream.yml \
   -if-db-not-exists \
-  -if-replica-exists $&lbrace;STATE_DIRECTORY&rbrace;/scouter.db</code></pre>
+  -if-replica-exists \
+  $&lbrace;STATE_DIRECTORY&rbrace;/domain.db</code></pre>
       </.file>
 
       <p>
         Configure Scouter Analytics to only start after the database has been restored, and the backup service is running.
       </p>
 
-      <.file name="/etc/systemd/system/analytics.service.d/backup-and-restore.conf">
+      <.file name="/etc/systemd/system/scouter-analytics.service.d/backup-and-restore.conf">
         <pre><code>[Unit]
-Requires=analytics-restore.service analytics-backup.service
-After=analytics-restore.service</code></pre>
+Requires=scouter-analytics-restore.service scouter-analytics-backup.service
+After=scouter-analytics-restore.service</code></pre>
       </.file>
     </Layouts.article>
   </main>

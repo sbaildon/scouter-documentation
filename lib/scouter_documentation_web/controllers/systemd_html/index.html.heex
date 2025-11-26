@@ -25,12 +25,12 @@
 
       <p>There are many protective directives set here to harden the service as best we can.</p>
 
-      <.file name="/etc/systemd/system/analytics.service">
+      <.file name="/etc/systemd/system/scouter-analytics.service">
         <pre><code>[Unit]
 Wants=network-online.target
 After=network-online.target
 Description=Analytics
-PartOf=analytics.target
+PartOf=scouter-analytics.target
 After=local-fs.target
 
 [Service]
@@ -57,10 +57,10 @@ MemoryAccounting=true
 MemoryDenyWriteExecute=true
 ProcSubset=pid
 ProtectClock=true
-StateDirectory=scouter
+StateDirectory=scouter/analytics
 Environment=HOME=%T
-Environment=EVENT_DATABASE_PATH=%S/scouter/events.duckdb
-Environment=DATABASE_PATH=%S/scouter/scouter.db
+Environment=EVENT_DATABASE_PATH=%S/scouter/analytics/events.duckdb
+Environment=DATABASE_PATH=%S/scouter/analytics/domain.db
 ExecStart=/opt/scouter/bin/scouter start
 
 [Install]
@@ -82,24 +82,24 @@ WantedBy=multi-user.target default.target</code></pre>
         There are two sockets: one for the dashboard; and one for the telemetry endpoint, where user visits are recorded.
       </p>
 
-      <.file name="/etc/systemd/system/analytics-dashboard.socket">
+      <.file name="/etc/systemd/system/scouter-analytics-dashboard.socket">
         <pre><code>[Unit]
-Description=Scouter Dashboard Socket
-PartOf=analytics.target
+Description=Scouter Analytics Dashboard Socket
+PartOf=scouter-analytics.target
 
 [Socket]
-ListenStream=%t/scouter/dashboard.socket
-Service=analytics.service</code></pre>
+ListenStream=%t/scouter/analytics/dashboard.socket
+Service=scouter-analytics.service</code></pre>
       </.file>
 
-      <.file name="/etc/systemd/system/analytics-telemetry.socket">
+      <.file name="/etc/systemd/system/scouter-analytics-telemetry.socket">
         <pre><code>[Unit]
 Description=Scouter Analytics Telemetry Socket
-PartOf=analytics.target
+PartOf=scouter-analytics.target
 
 [Socket]
-ListenStream=%t/scouter/telemetry.socket
-Service=analytics.service</code></pre>
+ListenStream=%t/scouter/analytics/telemetry.socket
+Service=scouter-analytics.service</code></pre>
       </.file>
 
       <h2>Configuration</h2>
@@ -113,19 +113,22 @@ Service=analytics.service</code></pre>
 
       <p>Generate signing salts with <code>openssl rand -base64 32 | tr -d '\n'</code></p>
 
-      <.file name="/etc/systemd/system/analytics.service.d/web.conf">
+      <.file name="/etc/systemd/system/scouter-analytics.service.d/dashboard.conf">
         <pre><code>[Service]
 Environment=DASHBOARD_HOST=
-Environment=DASHBOARD_SOCKET=analytics-dashboard.socket
+Environment=DASHBOARD_SOCKET=scouter-analytics-dashboard.socket
 Environment=DASHBOARD_SECRET_KEY_BASE=
-Environment=DASHBOARD_SIGNING_SALT=
+Environment=DASHBOARD_SIGNING_SALT=</code></pre>
+      </.file>
+      <.file name="/etc/systemd/system/scouter-analytics.service.d/telemetry.conf">
+        <pre><code>[Service]
 Environment=TELEMETRY_HOST=
-Environment=TELEMETRY_SOCKET=analytics-telemetry.socket
+Environment=TELEMETRY_SOCKET=scouter-analytics-telemetry.socket
 Environment=TELEMETRY_SECRET_KEY_BASE=
 Environment=TELEMETRY_SIGNING_SALT=</code></pre>
       </.file>
 
-      <.file name="/etc/systemd/system/analytics.service.d/other.conf">
+      <.file name="/etc/systemd/system/scouter-analytics.service.d/other.conf">
         <pre><code>[Service]
 Environment=AWS_ACCESS_KEY_ID=
 Environment=AWS_SECRET_KEY=
@@ -138,11 +141,11 @@ Environment=RUN_MIGRATIONS=yes</code></pre>
         unit groups all the previous units under a single name for ease of operation.
       </p>
 
-      <.file name="/etc/systemd/system/analytics.target">
+      <.file name="/etc/systemd/system/scouter-analytics.target">
         <pre>
 [Unit]
 Description=Scouter Analytics
-Requires=network.target analytics-dashboard.socket analytics-telemetry.socket
+Requires=network.target scouter-analytics-dashboard.socket scouter-analytics-telemetry.socket
 After=network.target
 
 [Install]
