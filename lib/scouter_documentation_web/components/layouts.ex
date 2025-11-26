@@ -157,10 +157,10 @@ defmodule DocumentationWeb.Layouts do
     ~H"""
     <nav>
       <ol>
-        <.ni href={~p"/installation"} label={gettext("Integration")} request_path={@path} />
-        <.ni href={~p"/self-hosting/systemd"} label={gettext("Self Host")} request_path={@path}>
+        <.ni href={~p"/users-manual"} label={gettext("User's Manual")} request_path={@path} />
+        <.ni href={~p"/operators-manual/systemd"} label={gettext("Operator's Manual")} request_path={@path}>
           <.navigation
-            :if={Regex.match?(~r/\/self-hosting\/.+/, @path)}
+            :if={Regex.match?(~r/\/operators-manual\/.+/, @path)}
             menu={:self_host}
             path={@path}
           />
@@ -175,8 +175,8 @@ defmodule DocumentationWeb.Layouts do
     <nav>
       <ol class="border-l-[0.5ch] border-neutral-300 [&>li:has([data-active-nav])]:bg-neutral-200/40 [&>li]:px-[1ch]">
         <.ni
-          :if={active_nav?(@path, ~p"/self-hosting/systemd")}
-          href={~p"/self-hosting/systemd"}
+          :if={active_nav?(@path, ~p"/operators-manual/systemd")}
+          href={~p"/operators-manual/systemd"}
           label="Systemd"
           request_path={@path}
         />
@@ -190,25 +190,25 @@ defmodule DocumentationWeb.Layouts do
     <nav>
       <ol>
         <.ni
-          href={~p"/self-hosting/systemd"}
+          href={~p"/operators-manual/systemd"}
           request_path={@path}
           precise={true}
           label={gettext("Install")}
         />
         <.ni
-          href={~p"/self-hosting/systemd/backups"}
+          href={~p"/operators-manual/systemd/backups"}
           request_path={@path}
           label={gettext("Backups")}
         >
-          <nav :if={active_nav?(@path, ~p"/self-hosting/systemd/backups")}>
+          <nav :if={active_nav?(@path, ~p"/operators-manual/systemd/backups")}>
             <ol class="border-l-[0.5ch] border-neutral-300 [&>li:has([data-active-nav])]:bg-neutral-200/40 [&>li]:px-[1ch]">
               <.ni
-                href={~p"/self-hosting/systemd/backups/operations"}
+                href={~p"/operators-manual/systemd/backups/operations"}
                 request_path={@path}
                 label={gettext("Operations")}
               />
               <.ni
-                href={~p"/self-hosting/systemd/backups/analytics"}
+                href={~p"/operators-manual/systemd/backups/analytics"}
                 request_path={@path}
                 label={gettext("Analytics")}
               />
@@ -216,7 +216,7 @@ defmodule DocumentationWeb.Layouts do
           </nav>
         </.ni>
         <.ni
-          href={~p"/self-hosting/systemd/geolocation"}
+          href={~p"/operators-manual/systemd/geolocation"}
           request_path={@path}
           label={gettext("Geolocation")}
         />

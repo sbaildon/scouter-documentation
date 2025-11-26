@@ -20,9 +20,9 @@ defmodule DocumentationWeb.Router do
 
     get "/", DocsController, :index
 
-    get "/installation", DocsController, :installation
+    get "/users-manual", DocsController, :installation
 
-    scope "/self-hosting" do
+    scope "/operators-manual" do
       get "/", DocsController, :self_hosting
 
       scope "/systemd" do
