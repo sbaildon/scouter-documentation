@@ -24,7 +24,7 @@ defmodule Documentation.MixProject do
   end
 
     defp version do
-    "0.1.0"
+    "0.1.1"
     |> maybe_append_version_suffix(Mix.env())
     |> to_string()
   end
