@@ -4,7 +4,7 @@ defmodule Documentation.MixProject do
   def project do
     [
       app: :scouter_documentation,
-      version: "0.1.0",
+      version: version(),
       elixir: "~> 1.15",
       elixirc_paths: elixirc_paths(Mix.env()),
       start_permanent: Mix.env() == :prod,
@@ -22,6 +22,17 @@ defmodule Documentation.MixProject do
       ]
     ]
   end
+
+    defp version do
+    "0.1.0"
+    |> maybe_append_version_suffix(Mix.env())
+    |> to_string()
+  end
+
+  defp maybe_append_version_suffix(version, nil), do: version
+  defp maybe_append_version_suffix(version, :prod), do: version
+  defp maybe_append_version_suffix(version, suffix), do: "#{version}-#{suffix}"
+
 
   # Configuration for the OTP application.
   #
