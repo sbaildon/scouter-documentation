@@ -11,6 +11,8 @@ defmodule DocumentationWeb.DocsHTML do
   end
 
   defp replace_this_snippet do
-    URI.parse("https://scouter.example/telemetry.js")
+    %URI{host: host(), scheme: "https", path: "/telemetry.js"}
   end
+
+  defp host(), do: System.fetch_env!("SCOUTER_HOST")
 end
