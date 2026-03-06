@@ -158,7 +158,11 @@ defmodule DocumentationWeb.Layouts do
     <nav>
       <ol>
         <.ni href={~p"/users-manual"} label={gettext("User's Manual")} request_path={@path} />
-        <.ni href={~p"/operators-manual/systemd"} label={gettext("Operator's Manual")} request_path={@path}>
+        <.ni
+          href={~p"/operators-manual/systemd"}
+          label={gettext("Operator's Manual")}
+          request_path={@path}
+        >
           <.navigation
             :if={Regex.match?(~r/\/operators-manual\/.+/, @path)}
             menu={:self_host}
