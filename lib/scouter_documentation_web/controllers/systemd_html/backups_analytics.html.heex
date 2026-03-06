@@ -6,35 +6,60 @@
 
   <main>
     <Layouts.article>
-      <h1>Event Database Backups</h1>
+      <h1>Backing up analytical data</h1>
 
       <p>
-        You can configure redundant backups for the event database by providing multiple
-        <code>BACKUP_&lt;NAME&gt;</code>
-        environment variable groups.
-      </p>
-      <p>
-        Scouter Analytics uses DuckDB's
-        <a href="https://duckdb.org/docs/stable/guides/network_cloud_storage/s3_export.html">
-          s3 export
-        </a>
-        in parquet format, and thus uses the same keys as required by <a href="https://duckdb.org/docs/stable/configuration/secrets_manager.html">
-          DuckDB secrets</a>, prefixed with <code>BACKUP_&lt;NAME&gt;</code>, where <code>&lt;NAME&gt;</code> is an arbitrarily defined label.
-        <code>BACKUP_&lt;NAME&gt;_SCHEDULE</code>
-        is any valid cron expression.
+        Scouter Analytics uses <a href="https://ducklake.select" target="_blank">Ducklake</a>
+        to store events. Internally Ducklake manages a directory of parquet files that can be backed up with any filesystem-level backup tool, and catalogs them with a traditional relational database.
       </p>
 
-      <.file name="/etc/systemd/system/scouter-analytics.service.d/events-backups.conf">
-        <pre><code>[Service]
-Environment=BACKUP_&lt;NAME&gt;_TYPE=
-Environment=BACKUP_&lt;NAME&gt;_ENDPOINT=
-Environment=BACKUP_&lt;NAME&gt;_KEY_ID=
-Environment=BACKUP_&lt;NAME&gt;_SECRET=
-Environment=BACKUP_&lt;NAME&gt;_REGION=
-Environment=BACKUP_&lt;NAME&gt;_BUCKET=
-Environment=BACKUP_&lt;NAME&gt;_PREFIX=
-Environment=BACKUP_&lt;NAME&gt;_SCHEDULE=</code></pre>
-      </.file>
+      <h2>Catalog backups</h2>
+
+      <p>Ducklake supports a few databases as the lakehouse catalog; however, Scouter Analytics is configured to use SQLite, thus any SQLite backup tool will work.</p>
+
+      <p>Consult the <a href="operations">operations backup manual</a> on configuring litestream</p>
+
+      <p>The default location for the catalog is <code>/var/lib/scouter/analytics/lakehouse/catalog.db</code></p>
+
+      <h2>Data backups</h2>
+
+      <p>Events are stored as industry standard parquet files, and can be backed up with any filesystem-level backup tool. One such option is <a href="https://rclone.org" target="_blank">rclone</a>.</p>
+
+    <.file name="/etc/systemd/system/scouter-analytics-backups-lakehouse-data.service">
+        <pre><code>[Unit]
+Descripton=Scouter Analytics Instance Lakehouse Data Backup
+
+[Service]
+Restart=on-failure
+DynamicUser=yes
+ProtectSystem=full
+NoNewPrivileges=true
+PrivateDevices=true
+StateDirectory=scouter/analytics
+Type=oneshot
+Environment=AWS_ACCESS_KEY_ID=...
+Environment=AWS_SECRET_KEY=...
+Environment=BUCKET=...
+ExecStart=/usr/bin/rclone \
+        copy \
+        --s3-env-auth=true \
+        --s3-endpoint=... \
+        --s3-provider=aws \
+        $STATE_DIRECTORY/lakehouse/data/ \
+        :s3:$BUCKET/lakehouse/data/</code></pre>
+    </.file>
+
+      <p>To trigger the service to run, use a systemd.timer unit</p>
+
+    <.file name="/etc/systemd/system/scouter-analytics-backups-lakehouse-data.timer">
+        <pre><code>[Unit]
+Description=Scouter Analytics Lakehouse Data Backup Timer
+
+[Timer]
+OnActiveSec=0s
+OnUnitActiveSec=24h</code></pre>
+    </.file>
+
     </Layouts.article>
   </main>
 </Layouts.docs>
