@@ -23,7 +23,7 @@ defmodule Documentation.MixProject do
     ]
   end
 
-    defp version do
+  defp version do
     "0.1.3"
     |> maybe_append_version_suffix(Mix.env())
     |> to_string()
@@ -32,7 +32,6 @@ defmodule Documentation.MixProject do
   defp maybe_append_version_suffix(version, nil), do: version
   defp maybe_append_version_suffix(version, :prod), do: version
   defp maybe_append_version_suffix(version, suffix), do: "#{version}-#{suffix}"
-
 
   # Configuration for the OTP application.
   #
