@@ -16,8 +16,4 @@ defmodule DocumentationWeb.SystemdController do
   def backups_analytics(conn, _params) do
     render(conn, :backups_analytics)
   end
-
-  def geolocation(conn, _params) do
-    render(conn, :geolocation)
-  end
 end

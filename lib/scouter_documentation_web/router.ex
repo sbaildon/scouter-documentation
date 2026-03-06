@@ -32,8 +32,6 @@ defmodule DocumentationWeb.Router do
           get "/analytics", SystemdController, :backups_analytics
           get "/operations", SystemdController, :backups_operations
         end
-
-        get "/geolocation", SystemdController, :geolocation
       end
     end
   end

@@ -215,11 +215,6 @@ defmodule DocumentationWeb.Layouts do
             </ol>
           </nav>
         </.ni>
-        <.ni
-          href={~p"/operators-manual/systemd/geolocation"}
-          request_path={@path}
-          label={gettext("Geolocation")}
-        />
       </ol>
     </nav>
     """
