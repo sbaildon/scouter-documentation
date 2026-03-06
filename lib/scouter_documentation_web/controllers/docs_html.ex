@@ -14,5 +14,5 @@ defmodule DocumentationWeb.DocsHTML do
     %URI{host: host(), scheme: "https", path: "/telemetry.js"}
   end
 
-  defp host(), do: System.fetch_env!("SCOUTER_HOST")
+  defp host, do: System.fetch_env!("SCOUTER_HOST")
 end
